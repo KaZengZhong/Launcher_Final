@@ -21782,7 +21782,6 @@ MonoBehaviour:
   joinConfigurationMenu: {fileID: 6156517232002303469}
   joinConfigurationButton: {fileID: 1858903401647948933}
   compactLaunchButtonWidth: 127
-  compactButtonRowLeftPadding: 126
   launchButton: {fileID: 5547619977833032529}
   languageDropdown: {fileID: 1586125573}
   status: {fileID: 767727866427132494}
@@ -32794,7 +32793,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 3115441847808328188}
         m_TargetAssemblyTypeName: ConfigurationMenu, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
@@ -33429,7 +33428,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 6156517232002303469}
         m_TargetAssemblyTypeName: ConfigurationMenu, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1

@@ -39,8 +39,7 @@ public class Experience : MonoBehaviour
     [SerializeField] public LocaleTextButton audioParametersButton;
     [SerializeField] public VorticesJoinConfiguration joinConfigurationMenu;
     [SerializeField] public LocaleTextButton joinConfigurationButton;
-    [SerializeField] private float compactLaunchButtonWidth = 127f; // Mismo ancho visible que el boton Join
-    [SerializeField] private int compactButtonRowLeftPadding = 126; // Centra la fila de botones dentro del panel
+    [SerializeField] private float compactLaunchButtonWidth = 127f; // Ancho de Launch y Join
     [SerializeField] public LocaleTextButton launchButton;
     [SerializeField] public GameObject languageDropdown;
 
@@ -176,8 +175,8 @@ public class Experience : MonoBehaviour
 
         SetupAudioEspacialComponents();
 
-        // Maze y Audio Espacial llenan la fila con sus propios botones; en las demas se centran los que quedan
-        if (experienceId != 0 && experienceId != MazeId && experienceId != AudioEspacialId)
+        // Maze llena la fila con sus propios botones; en las demas se centran los que quedan
+        if (experienceId != 0 && experienceId != MazeId)
             CenterButtonRow();
 
         if (experienceId == 0)
@@ -213,9 +212,12 @@ public class Experience : MonoBehaviour
 
         // Cada contenedor usa el ancho real de su boton: sin el ancho fijo de su LayoutElement
         // y sin repartirse el espacio sobrante, asi no quedan huecos entre botones
-        LocaleTextButton[] buttons = { launchButton, inputConfigurationButton, addonsConfigurationButton, aboutConfigurationButton };
+        LocaleTextButton[] buttons = { launchButton, audioParametersButton, joinConfigurationButton,
+                                       inputConfigurationButton, addonsConfigurationButton, aboutConfigurationButton };
         foreach (LocaleTextButton rowButton in buttons)
         {
+            if (rowButton == null) continue;
+
             VerticalLayoutGroup container = rowButton.GetComponent<VerticalLayoutGroup>();
             if (container != null) container.childForceExpandWidth = false;
 
@@ -249,13 +251,27 @@ public class Experience : MonoBehaviour
         launchButton.button.onClick = new Button.ButtonClickedEvent();
         launchButton.button.onClick.AddListener(LaunchExperience);
 
-        // Launch compacto y fila de botones centrada
-        RectTransform launchRect = (RectTransform)launchButton.button.transform;
-        launchRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, compactLaunchButtonWidth);
-        HorizontalLayoutGroup row = launchButton.transform.parent.GetComponent<HorizontalLayoutGroup>();
-        if (row != null)
-            row.padding = new RectOffset(compactButtonRowLeftPadding, row.padding.right, row.padding.top, row.padding.bottom);
-        LayoutRebuilder.MarkLayoutForRebuild((RectTransform)launchButton.transform);
+        // Launch y Join compactos
+        SetCompactWidth(launchButton);
+        SetCompactWidth(joinConfigurationButton);
+
+        // Orden: Launch, Parameters, Join, Input Configuration, Addons, About
+        launchButton.transform.SetSiblingIndex(0);
+        if (audioParametersButton != null) audioParametersButton.transform.SetSiblingIndex(1);
+        if (joinConfigurationButton != null) joinConfigurationButton.transform.SetSiblingIndex(2);
+    }
+
+    // (Audio Espacial) Achica el boton y ajusta su fondo para que ocupe exactamente ese ancho
+    private void SetCompactWidth(LocaleTextButton compactButton)
+    {
+        if (compactButton == null) return;
+
+        RectTransform buttonRect = (RectTransform)compactButton.button.transform;
+        buttonRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, compactLaunchButtonWidth);
+
+        RectTransform background = compactButton.button.targetGraphic.rectTransform;
+        background.offsetMin = new Vector2(0f, background.offsetMin.y);
+        background.offsetMax = new Vector2(0f, background.offsetMax.y);
     }
 
     private IEnumerator SetupExperienceStrings()
