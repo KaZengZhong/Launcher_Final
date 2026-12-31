@@ -34,6 +34,13 @@ public class Experience : MonoBehaviour
     [SerializeField] public LocaleTextButton parametersConfigurationButton;
     [SerializeField] public SessionConfiguration sessionConfigurationMenu; // Integrated
     [SerializeField] public LocaleTextButton sessionConfigurationButton;
+    // (Audio Espacial) Menus propios de la experiencia, separados de los de Maze
+    [SerializeField] public AudioParametersMenu audioParametersMenu;
+    [SerializeField] public LocaleTextButton audioParametersButton;
+    [SerializeField] public VorticesJoinConfiguration joinConfigurationMenu;
+    [SerializeField] public LocaleTextButton joinConfigurationButton;
+    [SerializeField] private float compactLaunchButtonWidth = 127f; // Mismo ancho visible que el boton Join
+    [SerializeField] private int compactButtonRowLeftPadding = 126; // Centra la fila de botones dentro del panel
     [SerializeField] public LocaleTextButton launchButton;
     [SerializeField] public GameObject languageDropdown;
 
@@ -57,6 +64,8 @@ public class Experience : MonoBehaviour
 
 
     // Settings
+    private const int MazeId = 4;          // Posicion de Maze MOTIONS en settings.json
+    private const int AudioEspacialId = 5; // (Audio Espacial) Posicion de la experiencia en settings.json
     public int experienceId;
     private List<string> experienceStrings;
     // Folders inside Data (Assets) that will be not deleted when updating or downloading
@@ -160,6 +169,17 @@ public class Experience : MonoBehaviour
 
     private void SetupExperienceComponents()
     {
+        // El boton Parameters de Maze solo aparece en Maze (ni en el inicio ni en las demas experiencias)
+        // Se desactiva el contenedor completo porque su LayoutElement reserva ancho aunque el boton este oculto
+        if (sessionConfigurationButton != null)
+            sessionConfigurationButton.gameObject.SetActive(experienceId == MazeId);
+
+        SetupAudioEspacialComponents();
+
+        // Maze y Audio Espacial llenan la fila con sus propios botones; en las demas se centran los que quedan
+        if (experienceId != 0 && experienceId != MazeId && experienceId != AudioEspacialId)
+            CenterButtonRow();
+
         if (experienceId == 0)
         {
             mediaCarousel.gameObject.SetActive(false);
@@ -183,6 +203,59 @@ public class Experience : MonoBehaviour
         {
             languageDropdown.transform.GetChild(0).gameObject.SetActive(false);
         }
+    }
+
+    // Deja los botones juntos y centrados, con la misma separacion que en Maze
+    private void CenterButtonRow()
+    {
+        HorizontalLayoutGroup row = launchButton.transform.parent.GetComponent<HorizontalLayoutGroup>();
+        if (row == null) return;
+
+        // Cada contenedor usa el ancho real de su boton: sin el ancho fijo de su LayoutElement
+        // y sin repartirse el espacio sobrante, asi no quedan huecos entre botones
+        LocaleTextButton[] buttons = { launchButton, inputConfigurationButton, addonsConfigurationButton, aboutConfigurationButton };
+        foreach (LocaleTextButton rowButton in buttons)
+        {
+            VerticalLayoutGroup container = rowButton.GetComponent<VerticalLayoutGroup>();
+            if (container != null) container.childForceExpandWidth = false;
+
+            LayoutElement fixedWidth = rowButton.GetComponent<LayoutElement>();
+            if (fixedWidth != null)
+            {
+                fixedWidth.minWidth = -1;
+                fixedWidth.preferredWidth = -1;
+                fixedWidth.flexibleWidth = -1;
+            }
+        }
+
+        row.padding = new RectOffset(0, 0, row.padding.top, row.padding.bottom);
+        row.childAlignment = TextAnchor.MiddleCenter;
+        LayoutRebuilder.MarkLayoutForRebuild((RectTransform)row.transform);
+    }
+
+    // (Audio Espacial) Muestra los botones propios solo en esta experiencia. En las demas quedan ocultos y no cambia nada mas
+    private void SetupAudioEspacialComponents()
+    {
+        bool isAudioEspacial = experienceId == AudioEspacialId;
+
+        if (audioParametersButton != null)
+            audioParametersButton.gameObject.SetActive(isAudioEspacial);
+        if (joinConfigurationButton != null)
+            joinConfigurationButton.gameObject.SetActive(isAudioEspacial);
+
+        if (!isAudioEspacial) return;
+
+        // Launch abre directo en PC: la opcion Quest de QuestLauncher instala la APK de Maze
+        launchButton.button.onClick = new Button.ButtonClickedEvent();
+        launchButton.button.onClick.AddListener(LaunchExperience);
+
+        // Launch compacto y fila de botones centrada
+        RectTransform launchRect = (RectTransform)launchButton.button.transform;
+        launchRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, compactLaunchButtonWidth);
+        HorizontalLayoutGroup row = launchButton.transform.parent.GetComponent<HorizontalLayoutGroup>();
+        if (row != null)
+            row.padding = new RectOffset(compactButtonRowLeftPadding, row.padding.right, row.padding.top, row.padding.bottom);
+        LayoutRebuilder.MarkLayoutForRebuild((RectTransform)launchButton.transform);
     }
 
     private IEnumerator SetupExperienceStrings()
@@ -214,9 +287,20 @@ public class Experience : MonoBehaviour
         }
 
         // Guardar antes de lanzar
-        parametersConfigurationMenu?.SaveParameters();
-        sessionConfigurationMenu?.Save();
-        CloseCurrentMenu();
+        if (experienceId == AudioEspacialId)
+        {
+            // (Audio Espacial) Si el panel de Join esta abierto se guarda desde ahi; si no, desde Parameters
+            if (actualOpenConfigurationMenu != null && actualOpenConfigurationMenu == joinConfigurationMenu)
+                joinConfigurationMenu.SaveParameters();
+            else if (audioParametersMenu != null)
+                audioParametersMenu.SaveParameters();
+        }
+        else
+        {
+            parametersConfigurationMenu?.SaveParameters();
+            sessionConfigurationMenu?.Save();
+            CloseCurrentMenu();
+        }
 
         SetLaunchButton(false);
         SetExperienceFeatureButtons(false);
@@ -288,6 +372,12 @@ public class Experience : MonoBehaviour
                 break;
             case "session":
                 configurationMenuToOpen = sessionConfigurationMenu;
+                break;
+            case "audioParameters": // (Audio Espacial)
+                configurationMenuToOpen = audioParametersMenu;
+                break;
+            case "join": // (Audio Espacial)
+                configurationMenuToOpen = joinConfigurationMenu;
                 break;
         }
 
@@ -439,12 +529,19 @@ public class Experience : MonoBehaviour
         sessionConfigurationButton.button.interactable = activate;
     }
 
+    private void SetAudioEspacialButtons(bool activate) // (Audio Espacial)
+    {
+        if (audioParametersButton != null) audioParametersButton.button.interactable = activate;
+        if (joinConfigurationButton != null) joinConfigurationButton.button.interactable = activate;
+    }
+
     private void SetExperienceFeatureButtons(bool activate)
     {
         SetInputButton(activate);
         SetAddonsButton(activate);
         SetParametersButton(activate);
         SetSessionButton(activate);
+        SetAudioEspacialButtons(activate);
     }
     #endregion
 

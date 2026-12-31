@@ -36,13 +36,35 @@
                 "https://i.imgur.com/sFmdnmv.png",
                 "https://i.imgur.com/zRrWQgS.png"
             ]
-        }
-        ,{
+        },
+        {
+            "name": "VoRTIcES 2.0 Multiplayer",
+            "executableName": "VORTICES-2-main.exe",
+            "resultFolders": [
+                "Results"
+            ],
+            "githubOwner": "MOTIONS-InTEracTIon",
+            "githubRepo": "VORTICES-2-MULTIPLAYER",
+            "imageUrls": [
+                "https://i.imgur.com/Fpsk6Ay.png"
+            ]
+        },
+        {
             "name": "Maze MOTIONS",
             "executableName": "VORTICES-2-main.exe",
             "resultFolders": [],
             "githubOwner": "KaZengZhong",
             "githubRepo": "ExperienciaVR_Motions",
+            "imageUrls": []
+        },
+        {
+            "name": "VORTICES-2 Audio Espacial",
+            "executableName": "VORTICES-2-main.exe",
+            "resultFolders": [
+                "Results"
+            ],
+            "githubOwner": "cristianromero97",
+            "githubRepo": "VORTICES-2-AUDIOESPACIAL",
             "imageUrls": []
         }
     ]

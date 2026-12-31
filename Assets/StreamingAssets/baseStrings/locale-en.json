@@ -109,5 +109,13 @@
     "quest_error_adb": "ADB not found. Install Meta Quest Developer Hub.",
     "quest_error_device": "Quest not detected. Connect it via USB and enable developer mode.",
     "quest_error_download": "Error downloading APK.",
-    "quest_error_install": "Error installing APK: "
+    "quest_error_install": "Error installing APK: ",
+
+    "parameters_menu": "Parameters Menu",
+    "join_button": "Join",
+    "online_menu": "Online Menu",
+    "feedback_missing_fields": "Missing fields.",
+    "feedback_join_ready": "Ready to join.",
+    "feedback_saved": "Data saved.",
+    "feedback_cleared": "Data cleared."
 }
